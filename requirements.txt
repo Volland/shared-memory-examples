@@ -1,0 +1,2 @@
+# The only Python dependency. Chapters 1 to 11 need none.
+tiramemsu==0.14.0

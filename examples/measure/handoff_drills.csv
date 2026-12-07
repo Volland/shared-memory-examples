@@ -1,0 +1,9 @@
+date,ticket,reader,found_decision,named_owner,named_check,misleading_success,first_broken_link
+2026-11-10,resend missed delivery,human,yes,no,no,no,owner
+2026-11-10,resend missed delivery,agent,no,no,no,yes,decision
+2026-11-17,North Pier duplicates,human,yes,yes,no,no,check
+2026-11-17,North Pier duplicates,agent,yes,no,no,no,owner
+2026-11-24,unacknowledged message,human,yes,yes,yes,no,
+2026-11-24,unacknowledged message,agent,yes,yes,yes,no,
+2026-12-01,replay after 30 hours,human,yes,yes,yes,no,
+2026-12-01,replay after 30 hours,agent,yes,yes,no,no,check

@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "typedgraph": {
+      "command": "tg",
+      "args": ["--dir", "examples", "mcp"]
+    },
+    "tiramemsu": {
+      "command": "tiramemsu-mcp",
+      "args": ["--db", "memory.db", "--read-only", "--text-index"]
+    }
+  }
+}
