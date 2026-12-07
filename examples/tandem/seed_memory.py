@@ -22,14 +22,18 @@ def v(name):
     return Iri(V + name)
 
 
-def record(db, author, note, facts, reason=None):
+def record(db, author, note, facts, source=None):
     """Assert facts in one transaction, each tied to the vault note behind it."""
+    per_fact = 3 if source else 2  # the fact, its recorded_in layer, its source
     with db.transact() as tx:
         for s, p, o, valid_from in facts:
             ref = tx.assert_(v(s), v(p), o, valid_from=valid_from)
             tx.assert_(ref, v("recorded_in"), note)
+            if source:
+                tx.assert_(ref, v("source"), source)
         tx.meta(AUTHOR, author)
-    return [r["eid"] for r in tx.report.results[:-1:2]]
+    results = tx.report.results
+    return [results[i * per_fact]["eid"] for i in range(len(facts))]
 
 
 def tag(db, name):
@@ -85,10 +89,10 @@ def seed(path):
     # Two retention claims.
     record(db, "Mira", "North Pier pilot", [
         ("NorthPier", "key_retention", "24 hours", "2026-12-03"),
-    ])
+    ], source="receiver engineer, partner call")
     (patch_claim,) = record(db, "patch author's agent", "North Pier pilot", [
         ("NorthPier", "key_retention", "48 hours", "2026-12-03"),
-    ])
+    ], source="sender timeout in a pull request")
     tag(db, "before-review")
 
     # The review: one premise withdrawn, one claim withdrawn, both with reasons.

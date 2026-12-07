@@ -48,7 +48,7 @@ Without `make`: `python3 -m pip install -r requirements.txt`, then run the comma
 
 ```sh
 # What governs this capability, and who owns it?
-tg validate --vault examples/vault
+tg validate --vault examples/vault --strict
 tg --dir examples search --lexical "replay"
 tg --dir examples section "tg.md/index#Manual replay"
 

@@ -20,7 +20,7 @@ check: structure code memory tandem measure   ## run everything the book runs
 	@echo "All companion checks passed."
 
 structure:        ## Typed Graph: vault schema, links, ontology, spec trace
-	tg validate --vault examples/vault
+	tg validate --vault examples/vault --strict
 	$(TG) check
 	$(TG) ontology check
 	$(TG) trace openflow:delivery-replay --strict
