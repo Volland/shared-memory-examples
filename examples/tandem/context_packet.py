@@ -30,10 +30,12 @@ def rows(project, query):
     return tg(project, "cypher", query)["rows"]
 
 
-def packet(capability, spec, project, vault, db, tag):
+def packet(capability, spec, project, vault, db, tag,
+           subject="NorthPier", predicate="key_retention"):
     lines = [f"Capability: {capability} (vault note)"]
 
     # 1. The vault: what governs the capability now, and what is only proposed.
+    active_decisions = []
     for title, note in read_vault(vault).items():
         if capability not in note["edges"].get("affects", []):
             continue
@@ -41,15 +43,21 @@ def packet(capability, spec, project, vault, db, tag):
         status = note["fields"].get("status")
         owner = ", ".join(note["edges"].get("owner", [])) or "no owner"
         basis = ", ".join(note["edges"].get("based_on", [])) or "no evidence"
-        label = "Active decision" if status == "active" else f"{status.title()} {kind.lower()}"
+        if status == "active":
+            label = "Active decision"
+            active_decisions.append(title)
+        else:
+            label = f"{status.title()} {kind.lower()}"
         lines.append(f"{label}: {title} (owner: {owner}; based on: {basis})")
 
     # 2. Typed Graph: who else to ask, and what an agent proposed alone.
-    for person, edge, depth in rows(project, (
-            "MATCH (p:Member)-[r:owns|knows_about]->(d:Decision) "
-            "WHERE d.title = 'Replay only unsent jobs' "
-            "RETURN p.title, type(r), r.depth ORDER BY type(r) DESC")):
-        lines.append(f"Ask: {person} ({edge}{', ' + depth if depth else ''})")
+    if active_decisions:
+        quoted = ", ".join(json.dumps(t) for t in active_decisions)
+        for person, edge, depth in rows(project, (
+                "MATCH (p:Member)-[r:owns|knows_about]->(d:Decision) "
+                f"WHERE d.title IN [{quoted}] "
+                "RETURN p.title, type(r), r.depth ORDER BY type(r) DESC")):
+            lines.append(f"Ask: {person} ({edge}{', ' + depth if depth else ''})")
     for (title,) in rows(project, (
             "MATCH (d:Decision) OPTIONAL MATCH (d)-[:decided_by]->(p:Member) "
             "WITH d, count(p) AS deciders WHERE deciders = 0 RETURN d.title")):
@@ -72,8 +80,9 @@ def packet(capability, spec, project, vault, db, tag):
     for line in reviews:
         lines.append(f"Tiramemsu, {when}, REVIEW: {line}")
     view = db.as_of(tag=tag) if tag else db.now()
-    for s in view.triples(s=v("NorthPier"), p=v("key_retention")):
-        lines.append(f"Tiramemsu, {when}: ({short(s.s)}, key_retention, {s.o}) e{s.eid}")
+    if subject and predicate:
+        for s in view.triples(s=v(subject), p=v(predicate)):
+            lines.append(f"Tiramemsu, {when}: ({short(s.s)}, {predicate}, {s.o}) e{s.eid}")
 
     if blocks:
         lines.append("Instruction: explain the refusal under R1. Do not edit code "
@@ -91,6 +100,8 @@ if __name__ == "__main__":
     parser.add_argument("--project", default="examples")
     parser.add_argument("--vault", default="examples/vault")
     parser.add_argument("--db", default="memory.db")
+    parser.add_argument("--subject", default="NorthPier")
+    parser.add_argument("--predicate", default="key_retention")
     parser.add_argument("--as-of", metavar="TAG")
     args = parser.parse_args()
 
@@ -100,7 +111,8 @@ if __name__ == "__main__":
         sys.exit(f"{args.db} not found. Run: python3 examples/tandem/seed_memory.py --fresh")
 
     db = Database(args.db)
-    lines = packet(args.capability, args.spec, args.project, args.vault, db, args.as_of)
+    lines = packet(args.capability, args.spec, args.project, args.vault, db,
+                   args.as_of, args.subject, args.predicate)
     db.close()
     print("\n".join(lines))
     print(f"\n{len(lines)} lines.", file=sys.stderr)

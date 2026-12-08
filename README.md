@@ -30,17 +30,17 @@ Without `make`: `python3 -m pip install -r requirements.txt`, then run the comma
 
 | Path | What it is | Chapters |
 | --- | --- | --- |
-| `examples/vault/` | Obsidian vault: the capability, the decision, its owner and evidence, the draft pilot | 6, 7, 11, 15 |
+| `examples/vault/` | Obsidian vault: the capability, the decision, its owner and evidence, the draft pilot | 6, 7, 11, 14 |
 | `examples/replay.py` | The replay service and its two tests, annotated with `@tg` edges | 9, 10 |
 | `examples/replay_histories.py` | A bounded check of 124 request histories | 12 |
-| `examples/console.py` | What the console offers, checked against what the service accepts | 15, 16 |
+| `examples/console.py` | What the console offers, checked against what the service accepts | 14, 15 |
 | `examples/docs/`, `examples/openspec/` | The same rule as an OpenFlow capability and an OpenSpec delta | 9, 10 |
 | `examples/tg.md/` | The section graph: decisions, concepts, people, teams, agents | 8, 26 |
 | `examples/Types/` | The code ontology and the team ontology | 8, 17 |
 | `examples/worked-review/` | A draft request and the decision that followed it | 18 |
 | `examples/tiramemsu/` | Two clocks, conflict review and forks on a real Tiramemsu file | 19 to 23 |
 | `examples/tandem/` | Seed `memory.db`, check the seam, build the context packet | 24, 26, 27 |
-| `examples/templates/` | Intent note, collision check, agent retro, handoff card | 16 |
+| `examples/Templates/` | Intent note, collision check, agent retro, handoff card | 15 |
 | `examples/measure/` | Score handoff drills and the asking ratio | 28 |
 | `AGENTS.md`, `.mcp.json` | The working agreement and MCP servers for a coding agent | 13, 27 |
 

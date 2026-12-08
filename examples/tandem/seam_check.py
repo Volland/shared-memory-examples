@@ -49,13 +49,13 @@ def read_vault(folder):
 
 
 def retracted_premises(db, note, until=None):
-    """Statements recorded in a vault note and later withdrawn by someone."""
+    """Statements recorded in a vault note and later withdrawn (directly or by cascade)."""
     history = db.history()
     by_eid = {s.eid: s for s in history.triples()}
     found = []
     for layer in history.triples(p=v("recorded_in"), o=note):
         fact = by_eid[layer.s.eid]
-        withdrawn = fact.ret_kind == "explicit"
+        withdrawn = fact.ret_kind in ("explicit", "cascade")
         if withdrawn and (until is None or fact.t_ret <= until):
             found.append(fact)
     return found
